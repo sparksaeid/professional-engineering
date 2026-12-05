@@ -1,0 +1,4 @@
+interface:
+  display_name: "Professional Engineering"
+  short_description: "Apply proportionate, spec-driven engineering practices"
+  default_prompt: "Use $professional-engineering to handle this engineering task with the appropriate delivery workflow, evidence and safeguards."
