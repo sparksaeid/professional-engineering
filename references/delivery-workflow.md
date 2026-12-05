@@ -34,9 +34,34 @@ team cannot maintain.
 8. **Publish canonical agent instructions.** `AGENTS.md` (or the repository's equivalent) is the
    harness-neutral entry point: read order, build order, commands, quality gates, forbidden
    actions, security rules. Harness-specific adapters stay thin and non-authoritative.
-9. **Bootstrap delivery.** Add CI, pre-commit, secret scanning, dependency audits, local services,
-   lockfiles, a private repository and the smallest useful Docker/runtime setup. Commit and verify
-   Phase 0 before product code. The first product commit starts only after this gate.
+9. **Bootstrap delivery, remote first.** Add CI, pre-commit, secret scanning, dependency audits,
+   local services, lockfiles and the smallest useful Docker/runtime setup. Create the **private**
+   GitHub repository now, push `main`, enable CI and protect `main` with required checks. Record
+   the remote URL, default branch and active workspace in `state.json`. Commit and verify Phase 0
+   before product code. The first product commit starts only after this gate.
+
+## One remote, one workspace, many agents
+
+- **Remote first.** Create the private repository in Phase 0, push the scaffold and CI, protect
+  `main` with required checks, and record the remote URL/default branch in `state.json`. Do not
+  wait until the product is "ready" to connect the remote.
+- **One canonical checkout.** The project root is the repository root. Use the same checkout for
+  every harness and model. Do not create per-harness worktrees, clones, nested repositories or
+  generated workspaces; a harness's skill installation lives in the harness config, not in the
+  project.
+- **`main` is integration.** Work on short-lived task branches and merge through PRs with green CI.
+  Do not force-push `main`; keep it runnable. Feature work does not land as direct `main` commits.
+- **Multi-agent ownership.** Assign each active task/branch to one writer at a time and keep files
+  non-overlapping. Record the active branch/task in the project state. Never edit another agent's
+  worktree or branch; integrate through the remote and PR, then update `state.json`.
+- **Worktrees only for explicit isolation.** A worktree is justified for owner-approved parallel
+  work with disjoint tasks, not because a different harness or model is used. Remove it after
+  merge and keep `main` as the canonical workspace.
+- **Thin harness adapters.** Canonical instructions live in `AGENTS.md` (or equivalent) in the
+  repository. Harness-specific files are adapters only; they do not carry policy, secrets or a
+  second copy of the workflow.
+- **Visibility is owner-authorized.** Private is the default. Public visibility, access grants,
+  paid setup and service installation require explicit authorization.
 
 ## The task loop
 
@@ -95,6 +120,12 @@ team cannot maintain.
   "release_status": "unreleased",
   "deployment_status": "not_deployed",
   "next_action": "Continue T-001-03 on branch 001-foundations-auth.",
+  "repository": {
+    "remote": "origin",
+    "url": "https://github.com/owner/repo",
+    "default_branch": "main"
+  },
+  "branch": "001-foundations-auth",
   "owner_decisions": {},
   "environment": {},
   "evidence": {}
@@ -151,4 +182,6 @@ fix the anti-slop checklist first. A feature screen built before this gate is re
   unrelated documents or install global tooling.
 - Anti-patterns: giant files/PRs, tasks without tests, claiming CI/deploy, committing secrets,
   feature UI before the design gate, skipping graph discovery when it is mandatory, hiding
-  limitations, mixing release/deploy/commit, and treating chat history as project state.
+  limitations, mixing release/deploy/commit, treating chat history as project state, creating a
+  worktree per harness/model, nested repositories, multiple canonical checkouts, force-pushing
+  `main`, direct feature commits on `main`, and two agents editing the same branch/worktree.

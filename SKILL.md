@@ -17,7 +17,7 @@ For an explicit engineering workflow audit or request to adopt practices across 
 
 ## Delivery loop (greenfield and multi-session)
 
-1. **Phase 0:** archive the source requirement, write the constitution, convert it into small feature specs/plans/tasks, add state/evidence/traceability/ADRs, and commit a green Phase 0 before product code.
+1. **Phase 0:** archive the source requirement, write the constitution, convert it into small feature specs/plans/tasks, add state/evidence/traceability/ADRs, create the private remote and CI, and commit a green Phase 0 before product code.
 2. **One task:** pick the first unchecked task, keep it to roughly one hour and five files, and update the spec/plan before changing a contract.
 3. **Graph-first:** use Codebase Memory before structural grep; check the project, freshness and coverage; stop and report if mandatory graph access is unavailable.
 4. **Test and smallest change:** test-first for engine/risk/money/security paths; otherwise add a meaningful test; implement the smallest complete change (Ponytail).
@@ -42,6 +42,9 @@ These are this owner's default project decisions. Apply them unless a higher-pri
 - Write documentation, specifications, code comments, commit messages, and identifiers in English. Use another language only when a higher-priority instruction explicitly requires it.
 - Use the `ponytail` skill at its default `full` level for implementation changes when installed. If it is unavailable, apply the same smallest-change principle explicitly and report the missing skill.
 - Use `main` plus short-lived feature branches and Conventional Commits. Start the first release at `1.0.0`, group coherent commits under that release, and tag `v1.0.0` when it ships. Do not bump a version for each commit.
+- Create the private GitHub repository and push the Phase 0 workspace before product code; enable CI and protect `main` at the same time. Public visibility requires explicit authorization.
+- Use one canonical checkout at the project root for every harness and model. Do not create per-harness worktrees, clones, nested repositories or generated workspaces; install harness skills outside the project and keep `AGENTS.md` canonical with thin adapters.
+- Treat `main` as the integration branch: short-lived task branches, PRs, green CI, no force-push. Use worktrees only for explicit parallel isolation with non-overlapping task ownership, and remove them after merge.
 - Run the official Spec Kit workflow from `constitution` onward: `specify`, `clarify`, `plan`, `tasks`, `analyze`, `implement`, plus `checklist` or `converge` when the feature warrants them. Keep each artifact short and feature-scoped.
 - Keep the project harness- and model-neutral: canonical instructions and artifacts live in the repository (for example `AGENTS.md`), with thin adapters only where a harness requires one. Avoid tool-specific paths or generated files in canonical content.
 - Use the main workspace root as the project root. Do not create nested workspaces or worktrees for development unless the owner explicitly asks; this keeps the project portable across harnesses.

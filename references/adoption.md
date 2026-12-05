@@ -12,5 +12,7 @@ Apply the owner's default toolchain in the main skill while adapting to the actu
 
 For a greenfield or spec-driven project, use [the delivery workflow](delivery-workflow.md) as the
 adoption target: Phase 0 contract, small tasks, durable state/evidence, traceability, PR/CI
-integration and separate release/deployment gates. Adapt names and enforcement to the repository;
-do not copy ceremony the team cannot maintain.
+integration and separate release/deployment gates. Adopt the remote/workspace policy early: one
+private remote, one canonical checkout for all harnesses/models, `main` as integration, and no
+per-harness worktrees. Adapt names and enforcement to the repository; do not copy ceremony the
+team cannot maintain.

@@ -2,6 +2,23 @@
 
 All notable changes to this skill are documented here. This project follows Semantic Versioning 2.0.0.
 
+## [1.3.0] - 2026-12-05
+
+### Added
+
+- Remote-first Phase 0: create the private GitHub repository, push the scaffold and CI, protect
+  `main` with required checks, and record the remote/branch before product code.
+- One canonical checkout/workspace at the repository root for every harness and model; no
+  per-harness worktrees, clones, nested repositories or generated workspaces.
+- `main` as the integration branch with short-lived task branches, PRs, green CI and no
+  force-push; multi-agent branch/file ownership and an explicit worktree policy.
+- README and adoption guidance for the remote-first and multi-harness rules.
+
+### Notes
+
+- Backward-compatible with 1.2.0. Private-by-default and explicit owner authorization for public
+  visibility, access grants and service installation are unchanged.
+
 ## [1.2.0] - 2026-12-05
 
 ### Added
