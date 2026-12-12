@@ -2,6 +2,57 @@
 
 All notable changes to this skill are documented here. This project follows Semantic Versioning 2.0.0.
 
+## [2.0.0] - 2026-12-12
+
+### Why a major release
+
+The skill's operating contract changed: `SKILL.md` no longer carries every rule inline. It now asks the
+agent to classify work into tiers and load focused references, and Phase 0 now expects concrete
+artifacts (templates and checks). Agents and repositories that relied on 1.x layout (parity rules
+inside `delivery-workflow.md`, no tiering, no templates) must re-read the new structure. All 1.x rules
+are preserved; see "Migration".
+
+### Added
+
+- **Tiers (T0-T3)** replacing "choose the depth": explicit ceremony per risk level with escalation signals.
+- `references/requirements-and-srs.md`: clarification protocol (one batch of blocking questions with
+  safe defaults), SRS structure, requirement quality rules, review checklist, Spec Kit conversion.
+- `references/architecture-and-design.md`: modular monolith, ports and adapters, data/API/jobs/config/
+  reliability/observability principles, ADR discipline, design review checklist.
+- `references/testing-and-quality-gates.md`: risk-to-evidence table, test-first domains, CI honesty,
+  gate matrix per stack, evidence record.
+- `references/security-privacy.md`: lightweight threat model, identity and tenant isolation, secrets and
+  envelope encryption, privacy, hardening, supply chain, regulated-domain handling, publication scans.
+- `references/ui-ux-design-gate.md`: identity and token decisions in the spec, component/state discipline,
+  motion, accessibility, i18n/RTL, performance budgets, design gate, anti-slop checklist.
+- `references/weak-model-execution.md`: how to write specs for weaker executors and how weaker agents
+  should execute, context hygiene, harness prompts, review and escalation, stop conditions.
+- `references/release-and-operations.md`: release qualification checklist, deployment authorization,
+  migrations, backups and restore drills, runbooks, SLOs, maintenance, post-release verification.
+- `templates/`: `AGENTS.md`, constitution, spec, plan, tasks, ADR, open questions, verification record,
+  PR template, `state.json`, SRS skeleton.
+- `scripts/`: `check_traceability.py` (requirement -> task -> test, generates `specs/traceability.md`),
+  `check_state.py` (state schema, source hash, release/VERSION/CHANGELOG/tag consistency),
+  `validate_skill.py` (lints this skill).
+- Handoff/resume protocol, stop conditions, hotfix and mid-flight requirement-change rules in the
+  delivery workflow.
+- `.gitattributes` (LF line endings) and Linux/macOS install instructions.
+
+### Changed
+
+- Parity rules moved verbatim in substance to `references/evidence-first-parity.md` and gained an
+  acceptance checklist; `SKILL.md` keeps the anti-fabrication and separation-of-duties rules inline.
+- Delivery workflow Phase 0 gains step 0 (settle and approve requirements) and references templates/scripts.
+- Owner defaults are labelled overridable by `AGENTS.md` so public adopters can adapt them.
+- Skill files now use LF line endings (1.x used CRLF).
+
+### Migration from 1.x
+
+- No 1.x rule was removed. If you cited `delivery-workflow.md` for parity rules, use
+  `evidence-first-parity.md`.
+- For existing T3 projects: copy `scripts/check_traceability.py` and `scripts/check_state.py`, add them to CI,
+  and adopt the task/state formats in `templates/` (tasks need `**Requirements**` and `**Status**` lines).
+
 ## [1.4.0] - 2026-12-12
 
 ### Added

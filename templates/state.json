@@ -1,0 +1,15 @@
+{
+  "phase": 0,
+  "current_feature": "000-phase0",
+  "phase_status": "in_progress",
+  "release": "1.0.0",
+  "release_status": "unreleased",
+  "deployment_status": "not_deployed",
+  "next_action": "Complete Phase 0 checklist.",
+  "repository": { "remote": "origin", "url": "", "default_branch": "main" },
+  "branch": "main",
+  "source": { "path": "docs/source/SRS.md", "sha256": "" },
+  "owner_decisions": {},
+  "environment": {},
+  "evidence": {}
+}

@@ -22,3 +22,16 @@ integration and separate release/deployment gates. Adopt the remote/workspace po
 private remote, one canonical checkout for all harnesses/models, `main` as integration, and no
 per-harness worktrees. Adapt names and enforcement to the repository; do not copy ceremony the
 team cannot maintain.
+
+## Adoption checklist (pick only what the observed risks justify)
+
+1. Canonical `AGENTS.md` exists and is short; adapters point to it.
+2. One command runs every gate locally and in CI; CI is required on `main`.
+3. Secret scanning (tree and history) and dependency audit run automatically.
+4. Requirements, tasks and tests are traceable for material features (`scripts/check_traceability.py`).
+5. Decisions and open questions are recorded (ADRs, `docs/open-questions.md`).
+6. Release status has a single source of truth and a consistency check (`scripts/check_state.py`).
+7. Backups, restore drills and rollback have an owner and recorded evidence.
+8. Each adopted obligation names who owns it and how it is verified; otherwise mark it unresolved.
+
+Use the matching reference for depth: security, testing, release, UI/UX, SRS, weak-model execution.
