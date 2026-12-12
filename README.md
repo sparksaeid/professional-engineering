@@ -4,7 +4,7 @@ A portable, harness-neutral engineering workflow for AI coding agents. It is bui
 a wrong change is expensive: small tasks, explicit contracts, evidence-backed gates, durable state,
 private-by-default integration, and strict separation of commit, merge, release and deployment.
 
-**Current version: `1.3.0`** — see [VERSION](VERSION) and [CHANGELOG](CHANGELOG.md).
+**Current version: `1.4.0`** — see [VERSION](VERSION) and [CHANGELOG](CHANGELOG.md).
 
 ## What this skill emphasizes
 
@@ -28,6 +28,9 @@ private-by-default integration, and strict separation of commit, merge, release 
   next action. No force-push; multi-agent work uses non-overlapping branch/file ownership.
 - **Separate gates**: a commit is not a merge; a merge is not a release; a release is not a
   deployment.
+- **Evidence-first parity**: for black-box references, observe first under a frozen environment,
+  isolate one variable at a time, and accept only machine diffs against pre-captured fixtures —
+  never guessed "standard" definitions, self-certified gates, or contradictory release status.
 
 ## Contents
 
@@ -101,8 +104,10 @@ high-risk work. For a small fix, use proportional depth: inspect, test, change, 
 
 ## Versioning
 
-This skill follows Semantic Versioning. The current release is `1.3.0`; see
-[CHANGELOG.md](CHANGELOG.md). `1.3.0` adds the remote-first, one-workspace and multi-agent policy.
+This skill follows Semantic Versioning. The current release is `1.4.0`; see
+[CHANGELOG.md](CHANGELOG.md). `1.4.0` adds evidence-first parity gates (golden fixtures, no
+self-certification, anti-fabrication, GUI/live automation safety, evidence redaction).
+`1.3.0` adds the remote-first, one-workspace and multi-agent policy.
 `1.2.0` added the delivery-workflow reference and made the Phase 0 -> task loop -> evidence/state
 -> PR/CI -> merge record explicit.
 
