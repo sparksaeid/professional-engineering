@@ -1,14 +1,20 @@
 # Spec-driven delivery workflow
 
-Use this workflow for greenfield products, multi-session work, or changes where a wrong result is
-expensive. Scale it down for a small fix; never skip inspection, tests, or evidence for a risky
-change. Artifact names are examples: adapt them to the repository instead of copying ceremony the
-team cannot maintain.
+Use this workflow for **Tier 3** work (greenfield products, multi-session work, or changes where a
+wrong result is expensive; see the tier table in `SKILL.md`). Tier 2 work uses the same loop with
+one feature's spec/plan/tasks and no project-wide Phase 0. Scale it down for a small fix; never
+skip inspection, tests, or evidence for a risky change. Artifact names are examples: adapt them to
+the repository instead of copying ceremony the team cannot maintain. Ready-made starting files live
+in `../templates/` and mechanical checks in `../scripts/`.
 
 ## Phase 0: contract before code
 
-1. **Archive the source.** Keep the SRS/spec verbatim in the repository, record its hash, and point
-   specifications at it. The source is evidence, not a file to silently rewrite.
+0. **Settle the requirements first.** If no reviewed SRS exists, write or clarify one using
+   [requirements-and-srs.md](requirements-and-srs.md); the owner approves it before conversion.
+   Resolve blocking ambiguities in one batch of questions; record safe defaults for the rest.
+1. **Archive the source.** Keep the SRS/spec verbatim in the repository (`docs/source/`), record its
+   SHA-256, and point specifications at it. The source is evidence, not a file to silently rewrite.
+   Later changes go through a new dated SRS revision plus an ADR, not a silent edit.
 2. **Write a short constitution.** Capture non-negotiable principles, security/privacy, financial
    or data correctness, quality gates, versioning and the definition of done. If Spec Kit reads a
    mirror path (for example `.specify/memory/constitution.md`), keep one editable canonical file
@@ -20,18 +26,18 @@ team cannot maintain.
 4. **Make tasks small.** Each task has an ID, goal, at most about five files, acceptance criteria,
    a test, requirement IDs, dependencies and optional `[P]`. Target roughly one hour; split larger
    work. One task at a time.
-5. **Add durable state.** `specs/state.json` records phase, active feature, next action, release
+5. **Add durable state.** `specs/state.json` (validate with `scripts/check_state.py`) records phase, active feature, next action, release
    and deploy flags, environment, owner decisions, PR/CI references and evidence links. Update it
    at every meaningful merge. `docs/verification/p<phase>.md` records commands, results,
    limitations and evidence; a checked task without evidence is not done.
 6. **Generate traceability.** `specs/traceability.md` maps every requirement to its spec, task and
    test. A script extracts requirement definitions from specs and task blocks and fails on missing
-   or stale mappings. Run it in pre-commit and CI. Add a route-table IDOR gate when the project
+   or stale mappings (`scripts/check_traceability.py`). Run it in pre-commit and CI. Add a route-table IDOR gate when the project
    exposes user-scoped resources: every parameterized route needs a cross-tenant case.
 7. **Record uncertainty and decisions.** Put ambiguities and safe defaults in
    `docs/open-questions.md`; put accepted technical decisions in `docs/adr/`. Do not invent facts
    silently.
-8. **Publish canonical agent instructions.** `AGENTS.md` (or the repository's equivalent) is the
+8. **Publish canonical agent instructions** (start from `templates/AGENTS.md`). `AGENTS.md` (or the repository's equivalent) is the
    harness-neutral entry point: read order, build order, commands, quality gates, forbidden
    actions, security rules. Harness-specific adapters stay thin and non-authoritative.
 9. **Bootstrap delivery, remote first.** Add CI, pre-commit, secret scanning, dependency audits,
@@ -152,45 +158,6 @@ team cannot maintain.
 - Evidence redaction scan before external sharing: no account ids, tickets, secrets or license
   data in the shared copy (grep-verified).
 
-## Evidence-first parity work (black-box references)
-
-Use when replicating a reference product whose behavior must be observed (legacy app, vendor
-plugin, trading EA, closed binary). The failure mode this prevents: an agent guesses textbook
-implementations, writes tests against its own guesses, marks everything done, and tags a release
-while its own status documents quietly disagree.
-
-- **Freeze the environment first:** build/version, screen/DPI/window layout, profile/template,
-  inputs preset (hashed), market/system state. Record it in every capture manifest; a change
-  aborts comparability.
-- **Capture before coding:** for each control/tool, baseline capture -> one action -> capture ->
-  undo -> capture. Include failure modes (rejected orders, network down, empty data, closed
-  market) as first-class evidence; clones must reproduce failures and messages, not only happy
-  paths.
-- **Keep machine-readable fixtures:** object/state dumps (names, types, coordinates, colors,
-  texts, tooltips), input data series, and screenshots. Convert dumps to golden fixtures the
-  implementation is diffed against within recorded tolerances.
-- **One variable at a time, verified:** after each synthetic/UI action, confirm the intended
-  state change from an independent observation (dump diff, screenshot, log line) before the next
-  action. If the effect is absent, retry with longer holds/waits and re-verify; never assume a
-  click worked. Verify the foreground window/process before every batch — clicks into the wrong
-  window are a real hazard.
-- **Anti-fabrication:** if the evidence does not determine a rule, it is `OPEN`. Implementing the
-  standard/textbook version of an unobserved feature and calling it parity is fabrication, even
-  if your own tests pass.
-- **No self-certification:** parity/release acceptance needs a fixture diff or a verifier who is
-  not the implementer. Self-authored tests prove internal consistency only.
-- **Live/financial safety:** explicit control allowlist, owner presence/authorization per
-  session, smallest test sizes, cleanup after every test (cancel/close everything you opened),
-  and count verification (positions/orders/files) before and after. External activity on shared
-  accounts pauses automation; never touch other owners' objects (e.g. magic 0) to make a test
-  pass.
-- **Redact before sharing:** raw dumps can contain account ids, ticket history and
-  license-adjacent text. Strip those rows/fields, skip screenshots with private text, and
-  grep-verify the shared copy before sending it to any external model or service.
-- **Keyboard/layout hazard:** synthetic typing follows the active keyboard layout and can garble
-  identifiers (observed: a Persian layout corrupting a preset filename). Prefer clipboard paste;
-  verify typed values by screenshot/read-back before applying.
-
 ## Security, secrets and destructive actions
 
 - Keep real secrets only in ignored `.env`/secret files with strict permissions. Generate strong
@@ -207,8 +174,29 @@ while its own status documents quietly disagree.
 ## Design gate
 
 For user-facing products, build tokens, primitives, states, motion and accessibility before feature
-screens. Review `/design` (or equivalent) in light/dark and both locales, capture screenshots and
+screens. Review `/design` (or equivalent) in light/dark and every locale, capture screenshots and
 fix the anti-slop checklist first. A feature screen built before this gate is rework, not speed.
+Details: [ui-ux-design-gate.md](ui-ux-design-gate.md).
+
+## Handoff, resume and stop conditions
+
+- Every task ends in a resumable state: clean tree or clearly described WIP, `state.json` updated
+  with the exact next action, evidence recorded.
+- On resume, read in this order: `AGENTS.md`, `specs/state.json`, the active task and its spec/plan,
+  the last verification record, then `git status`/`git log -5`. Do not rely on chat memory.
+- Stop and report (do not improvise) when: a mandatory tool is unavailable; the task contradicts the
+  constitution or an ADR; an acceptance criterion is untestable as written; a secret or personal
+  data would be exposed; an irreversible action lacks authorization; the same gate fails three times
+  for unclear reasons.
+- For weaker executor models follow [weak-model-execution.md](weak-model-execution.md).
+
+## Hotfixes and mid-flight changes
+
+- A production defect: reproduce, regression test, minimal fix on a short-lived branch, full
+  qualification of the patch candidate, patch release, then deployment under its own authorization.
+- A requirement change mid-phase: update the SRS revision and affected spec/plan/tasks first,
+  record an ADR if a decision changes, regenerate traceability, then continue. Never let code lead
+  the contract.
 
 ## Release and deployment
 
@@ -218,6 +206,11 @@ fix the anti-slop checklist first. A feature screen built before this gate is re
   least-privilege secrets and an isolated compose/project/port/domain footprint.
 - On a shared host, never edit another product's containers, volumes, Caddy block, systemd units or
   data. Verify isolation with config and a dry run.
+
+## Parity and replication work
+
+For clones, reimplementations and black-box replacements follow
+[evidence-first-parity.md](evidence-first-parity.md); its gates are mandatory for that work.
 
 ## Scaling and anti-patterns
 
@@ -231,8 +224,7 @@ fix the anti-slop checklist first. A feature screen built before this gate is re
   limitations, mixing release/deploy/commit, treating chat history as project state, creating a
   worktree per harness/model, nested repositories, multiple canonical checkouts, force-pushing
   `main`, direct feature commits on `main`, and two agents editing the same branch/worktree.
-- Parity anti-patterns: tagging a release while status documents disagree; claiming parity from
-  self-written tests; shipping the textbook version of an unobserved feature; clicking through an
-  unverified foreground window; synthetic typing under a non-English keyboard layout without
-  read-back; leaving test orders/positions/files behind after a live test; sharing raw dumps
-  without redaction.
+- Process anti-patterns: converting an unreviewed SRS; letting code lead the contract; one task
+  touching many concerns; checking a task without evidence; certifying your own gate; green local
+  run presented as CI evidence; undocumented decisions; secrets or personal data in logs.
+- Parity anti-patterns are listed in [evidence-first-parity.md](evidence-first-parity.md).

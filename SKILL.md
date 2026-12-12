@@ -1,73 +1,91 @@
 ---
 name: professional-engineering
-description: Apply a proportional, evidence-based engineering workflow to software changes, or assess and adopt durable repository engineering practices. Use for implementation, fixes, refactoring, engineering reviews, explicit workflow improvement, and greenfield/spec-driven delivery; not for non-engineering tasks.
+description: Apply a proportional, evidence-based engineering workflow to software work. Tier the change, then implement, fix, refactor, review, or run greenfield/spec-driven delivery (SRS to Spec Kit, small test-first tasks, security, UX design gate, durable state, separate commit/merge/release/deploy gates). Also for workflow audits and adoption. Not for non-engineering tasks.
 ---
 
 # Professional engineering
 
-Deliver the requested outcome within the user's scope and existing authorization. Follow higher-priority instructions and repository conventions; do not silently turn guidance into a new requirement. A skill guides an agent that loads it: it cannot guarantee behavior across tools or harnesses.
+Deliver the requested outcome within the user's scope and existing authorization. Precedence: current user instructions > the repository's canonical instructions (`AGENTS.md` or equivalent) > this skill. Do not silently turn guidance into a new requirement. A skill guides an agent that loads it; it cannot guarantee behavior across tools or harnesses, so prefer executable checks (see `scripts/`) over promises.
 
-## Choose the depth
+## 1. Pick the tier first
 
-For routine work, inspect the relevant instructions and source, establish the behavior and constraints, make the smallest coherent change, and run checks proportionate to impact and uncertainty. For material changes use Spec Kit, keeping the current specification, clarifications, plan, tasks, and verification evidence aligned; reuse the relevant existing feature for bounded fixes rather than starting a new specification for each commit. Reuse existing mechanisms before introducing dependencies or abstractions. Expand investigation and verification for security, data integrity, concurrency, recovery, public interfaces, irreversible operations, or poorly understood behavior. Do not turn every change into a workflow audit or create unrelated documentation.
+Classify the change before acting; state the tier in one line. Escalate one tier when any risk signal appears: money, security/auth, personal data, concurrency, irreversible or destructive operations, public interfaces, migrations, or poorly understood behavior.
 
-For greenfield, multi-session, or high-risk spec-driven delivery, use the [delivery workflow](references/delivery-workflow.md). It covers Phase 0 contract setup, the one-task loop, durable state and evidence, PR/CI integration, the design gate, and release/deploy separation. Apply it proportionately; a small fix does not need the whole ceremony.
+| Tier | Typical work | Required |
+|------|--------------|----------|
+| **T0 Trivial** | typo, comment, text/config tweak | inspect, change, quick check, commit |
+| **T1 Routine** | bug fix, small feature inside existing structure | reproduce or test first, smallest change, scoped gates, evidence in commit/PR |
+| **T2 Material** | new feature, public interface, schema/migration, cross-module refactor | Spec Kit feature artifacts (spec, plan, tasks), ADR for decisions, scoped + integration gates, contract updated before code |
+| **T3 High-risk / greenfield / multi-session** | new product, financial/security/data-critical work, parity clones, long-running delivery | full [delivery workflow](references/delivery-workflow.md): Phase 0, durable state, traceability, independent verification, release qualification |
 
-For an explicit engineering workflow audit or request to adopt practices across a repository, read [adoption guidance](references/adoption.md). Recommend or implement only practices justified by observed risks and the requested scope.
+A small fix never needs the T3 ceremony; never skip inspection, tests, or evidence for risky work.
 
-## Delivery loop (greenfield and multi-session)
+## 2. Core loop (all tiers, scaled)
 
-1. **Phase 0:** archive the source requirement, write the constitution, convert it into small feature specs/plans/tasks, add state/evidence/traceability/ADRs, create the private remote and CI, and commit a green Phase 0 before product code.
-2. **One task:** pick the first unchecked task, keep it to roughly one hour and five files, and update the spec/plan before changing a contract.
-3. **Graph-first:** use Codebase Memory before structural grep; check the project, freshness and coverage; stop and report if mandatory graph access is unavailable.
-4. **Test and smallest change:** test-first for engine/risk/money/security paths; otherwise add a meaningful test; implement the smallest complete change (Ponytail).
-5. **Evidence:** run the scoped gates, update the task, traceability, `state.json`, and `docs/verification/p<phase>.md` with commands, results and limitations. Never claim CI, release or deployment evidence you do not have. For parity/reference work, acceptance is a machine diff against frozen reference fixtures captured before implementation, verified independently of the implementer; your own tests passing against your own guesses is not parity evidence, and contradictory release status across state file, board, README, changelog and tags is a hard blocker.
-6. **Integrate:** commit one coherent Conventional Commit with requirement IDs; push a short-lived branch; open a private PR; wait for CI; merge; delete the branch; update the main state with the merge commit, CI run and exact next action.
-7. **Separate gates:** commit, PR merge, release tag, deployment and publication are different events. Tag only after release qualification; deploy only with explicit authorization and a rollback/restore plan.
+1. **Establish state**: owner instructions, working tree, relevant source and contracts, dependencies, consumers. Preserve unrelated work. Separate observations, assumptions, unknowns.
+2. **Discover graph-first** (T2+): use Codebase Memory before structural grep; verify project, freshness and coverage; if mandatory graph access is unavailable, stop and report.
+3. **Define done**: observable acceptance criteria and the test that proves them. Change the contract (spec/plan/ADR) before code when behavior or an interface changes.
+4. **Test first** for engine, risk, money, security, data-integrity, concurrency and recovery paths; otherwise add the smallest meaningful test. Reproduce a bug before fixing it.
+5. **Smallest complete change** (Ponytail). Reuse existing mechanisms; no speculative abstraction, dependency or unrelated cleanup.
+6. **Run scoped gates** ([testing and gates](references/testing-and-quality-gates.md)); record commands, results, limitations. Never weaken a guard to pass a check.
+7. **Integrate**: one coherent Conventional Commit with requirement IDs, short-lived branch, PR, green CI, merge, update durable state.
+8. **Keep gates separate**: commit, merge, release tag, deployment and publication are different events with different preconditions.
 
-## Owner's default toolchain
+## 3. Reference map (read only what the task needs)
 
-These are this owner's defaults across projects, not universal industry rules. Respect more specific current owner instructions and applicable project precedence; reconcile conflicts minimally without silently rewriting unrelated documents or installing services.
+| When | Read |
+|------|------|
+| Greenfield, multi-session, high-risk delivery; Phase 0; task loop; state; PR/CI | [delivery-workflow.md](references/delivery-workflow.md) |
+| Writing, reviewing or clarifying an SRS/requirements; converting it to Spec Kit | [requirements-and-srs.md](references/requirements-and-srs.md) |
+| Structure, boundaries, APIs, config, jobs, observability, reliability, ADRs | [architecture-and-design.md](references/architecture-and-design.md) |
+| Choosing tests and gates, CI honesty, test-first domains | [testing-and-quality-gates.md](references/testing-and-quality-gates.md) |
+| Auth, secrets, tenant isolation, crypto, logging, supply chain, privacy, publication scans | [security-privacy.md](references/security-privacy.md) |
+| User-facing UI/UX, design tokens, motion, accessibility, i18n/RTL, design gate | [ui-ux-design-gate.md](references/ui-ux-design-gate.md) |
+| A weaker or cheaper model will execute the specs, or you are writing specs for one | [weak-model-execution.md](references/weak-model-execution.md) |
+| Releases, versions, changelog, deployment, rollback, backups, runbooks | [release-and-operations.md](references/release-and-operations.md) |
+| Replicating or replacing a black-box reference (clones, vendor plugins, EAs) | [evidence-first-parity.md](references/evidence-first-parity.md) |
+| Auditing or adopting practices in an existing repository | [adoption.md](references/adoption.md) |
+| Starting a project or feature | files in [templates/](templates/) |
+| Enforcing rules mechanically | [scripts/](scripts/) (`check_traceability.py`, `check_state.py`, `validate_skill.py`) |
 
-- Use Spec Kit proportionately for material changes and keep the actual feature artifacts and evidence current through implementation. If artifacts or tooling are absent, inspect the actual installed commands, configuration, and templates; use the available official workflow to initialize only the necessary feature and artifacts within authorized project scope, reusing existing artifacts. Do not sweepingly migrate or delete original documents or install tools globally. If required tooling cannot be made available within scope, report the exact unavailable prerequisite, preserve useful independent work and WIP, and do not claim Spec Kit-compliant completion. Do not claim a task or gate is complete without evidence.
-- For structural code exploration, use Codebase Memory graph-first when available. Select the actual project and check index freshness, pagination, and relevant path coverage. If native tools are absent or their transport closes, discover the installed CLI and use it against the same index when available; verify project and index status. Inspect resulting state before retrying a disconnected mutation. Report actual native and CLI capabilities separately, along with stale or missing coverage; do not treat another project’s index as coverage for the current project. Use targeted source inspection for gaps or read-only investigation, but do not silently waive the required toolchain. Never invent tool availability or claim exhaustive coverage.
-- Use Git for small cohesive commits when committing is within scope. Treat integration separately from release and deployment. Use GitHub for authorized publication, with private repositories by default; loading this skill does not authorize external publication, access grants, paid setup, or service installation.
-- Use Docker when runtime parity, isolation, or deployment warrants it, not automatically for every script or task.
-- Use the [delivery workflow](references/delivery-workflow.md) for greenfield or multi-session work; keep the repository's canonical state and evidence current rather than relying on chat history.
+## 4. Owner's default toolchain
 
-## Owner's project defaults
+These are this owner's defaults across projects, not universal industry rules. Respect more specific current owner instructions and project precedence; reconcile conflicts minimally without silently rewriting unrelated documents or installing services. Public adopters: override any default in your `AGENTS.md`.
 
-These are this owner's default project decisions. Apply them unless a higher-priority project instruction explicitly overrides them.
+- Use Spec Kit proportionately for material changes and keep the real feature artifacts and evidence current through implementation. If artifacts or tooling are absent, inspect the installed commands, configuration and templates; use the official workflow to initialize only the necessary feature within authorized scope, reusing existing artifacts. Do not sweepingly migrate or delete original documents or install tools globally. If required tooling cannot be made available, report the exact unavailable prerequisite, preserve useful independent work and WIP, and do not claim Spec Kit-compliant completion. Do not claim a task or gate complete without evidence.
+- For structural code exploration use Codebase Memory graph-first when available. Select the actual project and check index freshness, pagination and relevant path coverage. If native tools are absent or their transport closes, discover the installed CLI and use it against the same index; verify project and index status. Inspect resulting state before retrying a disconnected mutation. Report native and CLI capabilities separately, along with stale or missing coverage; another project's index is not coverage for this one. Use targeted source inspection for gaps, but never silently waive the required toolchain, invent tool availability, or claim exhaustive coverage.
+- Use Git for small cohesive commits when committing is in scope. Use GitHub for authorized publication, private by default; loading this skill does not authorize external publication, access grants, paid setup or service installation.
+- Use Docker when runtime parity, isolation or deployment warrants it, not for every script.
 
-- Write documentation, specifications, code comments, commit messages, and identifiers in English. Use another language only when a higher-priority instruction explicitly requires it.
-- Use the `ponytail` skill at its default `full` level for implementation changes when installed. If it is unavailable, apply the same smallest-change principle explicitly and report the missing skill.
-- Use `main` plus short-lived feature branches and Conventional Commits. Start the first release at `1.0.0`, group coherent commits under that release, and tag `v1.0.0` when it ships. Do not bump a version for each commit.
-- Create the private GitHub repository and push the Phase 0 workspace before product code; enable CI and protect `main` at the same time. Public visibility requires explicit authorization.
-- Use one canonical checkout at the project root for every harness and model. Do not create per-harness worktrees, clones, nested repositories or generated workspaces; install harness skills outside the project and keep `AGENTS.md` canonical with thin adapters.
-- Treat `main` as the integration branch: short-lived task branches, PRs, green CI, no force-push. Use worktrees only for explicit parallel isolation with non-overlapping task ownership, and remove them after merge.
-- Run the official Spec Kit workflow from `constitution` onward: `specify`, `clarify`, `plan`, `tasks`, `analyze`, `implement`, plus `checklist` or `converge` when the feature warrants them. Keep each artifact short and feature-scoped.
-- Keep the project harness- and model-neutral: canonical instructions and artifacts live in the repository (for example `AGENTS.md`), with thin adapters only where a harness requires one. Avoid tool-specific paths or generated files in canonical content.
-- Use the main workspace root as the project root. Do not create nested workspaces or worktrees for development unless the owner explicitly asks; this keeps the project portable across harnesses.
-- For greenfield or multi-session work, keep `specs/state.json` (or the project's equivalent), task status, traceability and verification evidence current at every merge. A chat transcript is not durable project state.
+## 5. Owner's project defaults
 
-## Versioning and qualification
+Apply unless a higher-priority project instruction overrides them.
 
-Use SemVer 2.0.0 as this owner's default, including initial 0.x releases. Before 1.0 the public API is unstable; by owner convention group coherent new capabilities into planned minor releases and use patch releases for compatible fixes when justified. From 1.0, choose major, minor, and patch versions according to public API compatibility. Tasks and commits do not each require a release or a version bump; small fixes and implementation commits may belong to an unreleased target. Preserve immutable published versions and artifacts.
+- Write documentation, specifications, code comments, commit messages and identifiers in English; user-facing UI text follows the product's locale requirements.
+- Use the `ponytail` skill at `full` level for implementation changes when installed; otherwise apply the same smallest-change principle explicitly and report the missing skill.
+- `main` plus short-lived feature branches; Conventional Commits. The first release is `1.0.0`; group coherent commits under it and tag `v1.0.0` when it ships. No version bump per commit.
+- Create the private GitHub repository, push the Phase 0 workspace, enable CI and protect `main` before product code. Public visibility needs explicit authorization.
+- One canonical checkout at the project root for every harness and model. No per-harness worktrees, clones, nested repositories or generated workspaces; install harness skills outside the project; keep `AGENTS.md` canonical with thin adapters. Worktrees only for explicit parallel isolation with non-overlapping ownership, removed after merge.
+- Run the official Spec Kit workflow from `constitution` onward: `specify`, `clarify`, `plan`, `tasks`, `analyze`, `implement`, plus `checklist` or `converge` when warranted. Keep each artifact short and feature-scoped.
+- Keep the project harness- and model-neutral: canonical instructions and artifacts in the repository, thin adapters only where required, no tool-specific paths in canonical content.
+- For T3 work keep `specs/state.json`, task status, traceability and verification evidence current at every merge. A chat transcript is not durable project state.
 
-Use change-scoped checks during development. Every actual release, including a pre-1.0 patch, requires its complete applicable release qualification. Repeat checks when later material changes, failures, or unresolved evidence warrant it; do not repeat heavy full suites for each small commit without such a reason.
+## 6. Versioning and qualification
 
-## Work and evidence
+SemVer 2.0.0 including 0.x. Before 1.0 the API is unstable; by owner convention group new capabilities into planned minors and use patches for compatible fixes. From 1.0 choose major/minor/patch by public API compatibility. Tasks and commits do not each need a release. Preserve immutable published versions and artifacts. Use change-scoped checks during development; every actual release, including a pre-1.0 patch, requires its complete applicable qualification ([release-and-operations.md](references/release-and-operations.md)). Repeat checks when later changes, failures or unresolved evidence warrant it.
 
-- Establish current state before changing it: applicable owner instructions, working-tree changes, relevant behavior and contracts, dependencies, and consumers. Preserve unrelated work. Use targeted investigation and independent evidence; distinguish observations, assumptions, and unresolved unknowns.
-- Make bounded, coherent changes. Preserve compatibility and existing data unless a change is authorized and planned. For migrations or destructive operations, assess recovery and ownership first. Keep decisions and progress in the project's existing canonical artifacts when material or when work spans sessions.
-- Verify behavior with meaningful examples and appropriate automated or manual checks. Include failure, invalid input, concurrency, recovery, or privacy cases when the change warrants it. Record failures, fixes, reruns, limitations, and untested conditions truthfully; passing a narrow check is not evidence of broader acceptance. Never weaken a guard merely to pass a check.
-- Black-box parity: capture isolated before/after evidence (including failure modes) under a frozen environment before implementing; change one variable at a time. Never substitute a generic/textbook definition for observed reference behavior and claim parity — that is fabrication. Record unknowns as `OPEN` items that block the affected feature and any release claiming it.
-- Separation of duties for gates: the implementer does not solely certify parity, release, or done status. Require independent verification or a machine-checkable diff against pre-captured fixtures, plus one consistent status source (state, board, README, changelog and tags must agree before tagging).
-- Synthetic/UI automation safety: verify the foreground window/process before every action batch and verify each action's effect from an independent observation (state diff, screenshot, log) before proceeding; retry with longer holds/waits rather than assuming success. For financial or live-system controls use an explicit allowlist, owner presence/authorization, tiny test sizes, and post-action cleanup verification (positions/orders/files back to the pre-test state). Prefer clipboard paste over synthetic typing when the keyboard layout may corrupt text.
-- Use delegation only when authorized and useful. Assign bounded ownership and non-overlapping responsibilities, share essential constraints, and integrate and verify the results. Maintain concise durable context at meaningful milestones, including the exact next action when interrupted.
-- Treat commit, integration, release, deployment, publication, and context compaction as distinct events with distinct preconditions. A commit or a passed test is not a release, deployment, or acceptance. Preserve immutable released artifacts and history; make corrections through new changes. Verify the exact candidate and its required gates before claiming acceptance.
-- Before any authorized publication, check the intended scope, tracked and untracked content, generated artifacts, and relevant history for private material and accidental disclosures; use appropriate tooling where available. A clean current tree alone does not establish safe history. Never expose secrets in diagnostics or reports. Do not publish or deploy without authorization.
-- Respect the user's existing authorization and do not ask again for actions already authorized. Prepare reversible, reviewable work first; seek clarification only for an unresolved decision that materially blocks safe progress or is required by higher-priority instructions. Authorization for one action does not imply permission for unrelated external actions.
-- Keep durable project state in the repository (state file, task files, verification records), not only in the conversation. At a milestone, record the merge commit, CI run, current limitation and exact next action.
+## 7. Work and evidence rules
 
-Report the outcome, meaningful verification, and material limitations in plain language. Do not claim a gate, recovery capability, or operational state without evidence.
+- Make bounded, coherent changes; preserve compatibility and data unless a change is authorized and planned. For migrations or destructive operations assess recovery and ownership first.
+- Verify with meaningful examples and automated or manual checks; include failure, invalid-input, concurrency, recovery and privacy cases when the change warrants it. Record failures, fixes, reruns, limitations and untested conditions truthfully; a narrow pass is not broad acceptance.
+- **Anti-fabrication**: if evidence does not determine behavior, mark it `OPEN` and block the affected feature and any release claiming it; do not substitute a textbook definition for observed behavior.
+- **Separation of duties**: the implementer does not solely certify parity, release or done status. Require an independent verifier or a machine-checkable diff against pre-captured fixtures, and one consistent status source (state, board, README, changelog, tags must agree before tagging; contradiction is a hard blocker).
+- **Synthetic/UI automation safety**: verify the foreground window/process before every action batch and each action's effect by independent observation before continuing; prefer clipboard paste over synthetic typing under non-Latin keyboard layouts and read values back. For financial or live-system controls use an explicit allowlist, owner presence, tiny test sizes and post-action cleanup verification.
+- Delegate only when authorized and useful, with bounded non-overlapping ownership; integrate and verify the results. Keep concise durable context at milestones, including the exact next action when interrupted.
+- Before any authorized publication check scope, tracked and untracked files, generated artifacts and history for private material; a clean current tree does not prove clean history. Never expose secrets in diagnostics or reports. Do not publish or deploy without authorization.
+- Respect existing authorization; do not re-ask for authorized actions. Prepare reversible, reviewable work first; ask only when an unresolved decision materially blocks safe progress. Authorization for one action does not extend to unrelated external actions.
+- Do not claim CI, release, deployment, recovery capability or operational state without evidence.
+
+## 8. Reporting
+
+Report the outcome, the tier used, meaningful verification (commands and results), and material limitations in plain language, plus the exact next action when work remains.
