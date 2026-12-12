@@ -2,6 +2,34 @@
 
 All notable changes to this skill are documented here. This project follows Semantic Versioning 2.0.0.
 
+## [1.4.0] - 2026-12-12
+
+### Added
+
+- Evidence-first parity workflow for black-box references (`references/delivery-workflow.md`):
+  frozen-environment isolated captures (before/after plus failure modes), golden fixtures, and
+  machine-diff acceptance instead of self-authored tests as parity proof.
+- Anti-fabrication rule: implementing a textbook/standard version of a reference feature and
+  claiming parity is fabrication; unknowns stay `OPEN` and block the affected feature and any
+  release claiming it.
+- No self-certification: parity and release gates require verification independent of the
+  implementer (fixture diff or separate verifier), and release status must be consistent across
+  state, board, README, changelog and tags — contradiction is a hard blocker.
+- GUI/synthetic-automation safety: verify the foreground window before action batches, verify
+  each action's effect by independent observation, prefer clipboard paste over synthetic typing
+  under non-English keyboard layouts, allowlist financial/live controls, and verify cleanup
+  counts after live tests.
+- Evidence redaction before sharing: strip account/secret-adjacent rows from raw dumps and
+  verify the redacted copy before external use.
+- `references/adoption.md`: audit questions for self-certified gates, contradictory release
+  status, and guessed-standard implementations presented as parity.
+
+### Notes
+
+- Backward-compatible with 1.3.0. These gates come from a failed clean-room clone whose agent
+  self-certified guessed implementations as a complete `1.0.0` release while its own status
+  documents disagreed; the rules above exist so that failure mode cannot pass silently again.
+
 ## [1.3.0] - 2026-12-05
 
 ### Added

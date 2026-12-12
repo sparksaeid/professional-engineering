@@ -10,6 +10,12 @@ Address only applicable concerns: change scope and evidence; review and integrat
 
 Apply the owner's default toolchain in the main skill while adapting to the actual repository and available capabilities. Adopt existing project artifacts and terminology. Add documentation, templates, tools, or process gates only when their benefit justifies maintenance. Distinguish routine work from higher-risk work, and distinguish committing, integrating, releasing, deploying, publishing, and context management. Preserve existing owner authorization and established policies; do not create a standing approval requirement for already authorized actions.
 
+When auditing parity/replication work (clones, reimplementations, black-box replacements),
+specifically check for: self-certified gates (implementer also acting as verifier), release status
+that disagrees across state/board/README/changelog/tags, and textbook/standard implementations
+presented as observed parity. Each is a release-blocking finding until pre-captured fixtures or an
+independent verifier exist (see the evidence-first parity section in the delivery workflow).
+
 For a greenfield or spec-driven project, use [the delivery workflow](delivery-workflow.md) as the
 adoption target: Phase 0 contract, small tasks, durable state/evidence, traceability, PR/CI
 integration and separate release/deployment gates. Adopt the remote/workspace policy early: one
