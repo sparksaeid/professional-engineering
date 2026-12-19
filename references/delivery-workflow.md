@@ -98,6 +98,8 @@ in `../templates/` and mechanical checks in `../scripts/`.
    IDs in the body. Wait for CI, fix failures, then merge and delete the branch.
 10. **Close the loop on main:** record the merge commit, CI run and exact next action in
     `state.json`/evidence; push and watch the main CI. Report what was verified and what was not.
+    By default stop here. Only when non-stop mode is explicitly opted in (see
+    [non-stop-development.md](non-stop-development.md)) continue to the next authorized task/PR.
 11. If interrupted, leave the repository in a resumable state: clean tree or clearly described
     WIP, current task, evidence and next action.
 
@@ -132,6 +134,7 @@ in `../templates/` and mechanical checks in `../scripts/`.
     "default_branch": "main"
   },
   "branch": "001-foundations-auth",
+  "execution": { "non_stop": false },
   "owner_decisions": {},
   "environment": {},
   "evidence": {}
@@ -182,6 +185,10 @@ Details: [ui-ux-design-gate.md](ui-ux-design-gate.md).
 
 - Every task ends in a resumable state: clean tree or clearly described WIP, `state.json` updated
   with the exact next action, evidence recorded.
+- Non-stop continuation is off by default. If (and only if) explicitly enabled by the current
+  user request or project opt-in, follow [non-stop-development.md](non-stop-development.md):
+  chain authorized tasks/PRs, use automation/background wake-up only (never `/loop`), update
+  `state.json` after every merge and stop at external/safety gates.
 - On resume, read in this order: `AGENTS.md`, `specs/state.json`, the active task and its spec/plan,
   the last verification record, then `git status`/`git log -5`. Do not rely on chat memory.
 - Stop and report (do not improvise) when: a mandatory tool is unavailable; the task contradicts the

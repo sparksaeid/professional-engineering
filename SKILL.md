@@ -1,6 +1,6 @@
 ---
 name: professional-engineering
-description: Apply a proportional, evidence-based engineering workflow to software work. Tier the change, then implement, fix, refactor, review, or run greenfield/spec-driven delivery (SRS to Spec Kit, small test-first tasks, security, UX design gate, durable state, separate commit/merge/release/deploy gates). Also for workflow audits and adoption. Not for non-engineering tasks.
+description: Apply a proportional, evidence-based engineering workflow to software work. Tier the change, then implement, fix, refactor, review, or run greenfield/spec-driven delivery (SRS to Spec Kit, small test-first tasks, security, UX design gate, durable state, separate commit/merge/release/deploy gates). Also for workflow audits and adoption. Optional non-stop continuation is off unless explicitly opted in by the user or project. Not for non-engineering tasks.
 ---
 
 # Professional engineering
@@ -30,6 +30,7 @@ A small fix never needs the T3 ceremony; never skip inspection, tests, or eviden
 6. **Run scoped gates** ([testing and gates](references/testing-and-quality-gates.md)); record commands, results, limitations. Never weaken a guard to pass a check.
 7. **Integrate**: one coherent Conventional Commit with requirement IDs, short-lived branch, PR, green CI, merge, update durable state.
 8. **Keep gates separate**: commit, merge, release tag, deployment and publication are different events with different preconditions.
+9. **Optional non-stop continuation (off by default):** only when explicitly opted in by the current user request or explicit project opt-in, continue to the next authorized task/PR after merge/checkpoint and use `automation/background wake-up` for concrete waits. Otherwise stop after the requested task/PR and report the exact next action. Never use `/loop` or self-start wake-ups without that opt-in. See [non-stop-development.md](references/non-stop-development.md).
 
 ## 3. Reference map (read only what the task needs)
 
@@ -47,6 +48,7 @@ A small fix never needs the T3 ceremony; never skip inspection, tests, or eviden
 | Auditing or adopting practices in an existing repository | [adoption.md](references/adoption.md) |
 | Starting a project or feature | files in [templates/](templates/) |
 | Enforcing rules mechanically | [scripts/](scripts/) (`check_traceability.py`, `check_state.py`, `validate_skill.py`) |
+| Explicitly enabled non-stop continuation across tasks/PRs, wake-ups and stop rules | [non-stop-development.md](references/non-stop-development.md) |
 
 ## 4. Owner's default toolchain
 

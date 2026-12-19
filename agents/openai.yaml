@@ -1,4 +1,4 @@
 interface:
   display_name: "Professional Engineering"
   short_description: "Tiered, spec-driven engineering with evidence-backed gates"
-  default_prompt: "Use $professional-engineering: pick the right tier for this task, follow its workflow, and report verified evidence and limitations."
+  default_prompt: "Use $professional-engineering: pick the right tier for this task, follow its workflow, and report verified evidence and limitations. Do not start non-stop continuation unless the user or project explicitly opts in."

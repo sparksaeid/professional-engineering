@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Validate specs/state.json and release-status consistency.
 
-Checks: required keys and enums; source SHA-256 (if present); and, when release_status is
-"released", that VERSION, CHANGELOG and the git tag agree; when not released, that no tag
-for the target release exists. Usage: check_state.py [--root DIR] [--state PATH]
+Checks: required keys and enums; optional `execution.non_stop` boolean; source SHA-256
+(if present); and, when release_status is "released", that VERSION, CHANGELOG and the git tag
+agree; when not released, that no tag for the target release exists. Usage:
+check_state.py [--root DIR] [--state PATH]
 """
 import argparse
 import hashlib
@@ -56,6 +57,12 @@ def main():
         errors.append(f"deployment_status must be one of {sorted(DEPLOY)}")
     if st.get("deployment_status") == "deployed" and st.get("release_status") != "released":
         errors.append("deployed requires release_status 'released'")
+    execution = st.get("execution")
+    if execution is not None:
+        if not isinstance(execution, dict):
+            errors.append("execution must be an object")
+        elif "non_stop" in execution and not isinstance(execution["non_stop"], bool):
+            errors.append("execution.non_stop must be a boolean")
     if not str(st.get("next_action", "")).strip():
         errors.append("next_action is empty")
     src = st.get("source") or {}

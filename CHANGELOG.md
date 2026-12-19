@@ -2,6 +2,32 @@
 
 All notable changes to this skill are documented here. This project follows Semantic Versioning 2.0.0.
 
+## [2.1.0] - 2026-12-19
+
+### Added
+
+- Optional, opt-in **non-stop development mode** (`references/non-stop-development.md`):
+  continue chaining authorized tasks/PRs across merges and turn boundaries using durable
+  `specs/state.json` next actions, background work and concrete one-shot wake-ups.
+- Explicit enablement rules: off by default; enabled only by the current user's explicit request
+  or a project opt-in (`execution.non_stop: true` in `specs/state.json` / canonical AGENTS).
+  Merely having unfinished tasks, `next_action`, prior chat or an existing automation is not
+  opt-in.
+- Wake-up rule: automation/background wake-up only (one-shot scheduled prompt or completion
+  notification); `/loop`, recurring self-prompt loops and timer polling are not part of this
+  method.
+- `templates/state.json` includes `execution.non_stop: false` (optional boolean validated by
+  `scripts/check_state.py`); `templates/AGENTS.md`, `references/delivery-workflow.md`,
+  `SKILL.md` and `agents/openai.yaml` document/link the opt-in and default stop boundary.
+- `scripts/validate_skill.py` requires the new reference and checks its opt-in/wake-up guard text.
+
+### Changed
+
+- Default behavior stays single-task/PR scope: finish, report evidence/limitations and next
+  action, then stop. Non-stop continuation changes behavior only when explicitly enabled.
+- Release tags, deployments and publications remain separate gates even in non-stop mode; the
+  mode never waives safety, privacy, independent verification or authorization rules.
+
 ## [2.0.0] - 2026-12-12
 
 ### Why a major release

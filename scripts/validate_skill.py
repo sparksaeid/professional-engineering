@@ -47,10 +47,21 @@ def main():
                 continue
             if not (md.parent / target).resolve().exists():
                 errors.append(f"{md.relative_to(root)}: broken link {target}")
-    for need in ["references/delivery-workflow.md", "templates/AGENTS.md", "scripts/check_traceability.py",
+    for need in ["references/delivery-workflow.md", "references/non-stop-development.md",
+                 "templates/AGENTS.md", "scripts/check_traceability.py",
                  "scripts/check_state.py", "LICENSE"]:
         if not (root / need).exists():
             errors.append(f"missing {need}")
+    ns_path = root / "references" / "non-stop-development.md"
+    if ns_path.exists():
+        ns = ns_path.read_text(encoding="utf-8").lower()
+        for needle in ("off by default", "explicit", "execution.non_stop",
+                       "automation/background wake-up", "do not use `/loop`", "next_action"):
+            if needle not in ns:
+                errors.append(f"non-stop-development.md missing guard: {needle}")
+    state_tpl = root / "templates" / "state.json"
+    if state_tpl.exists() and '"non_stop"' not in state_tpl.read_text(encoding="utf-8"):
+        errors.append("templates/state.json missing execution.non_stop option")
     if errors:
         for e in errors:
             print(f"FAIL: {e}", file=sys.stderr)
