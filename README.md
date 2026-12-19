@@ -5,7 +5,7 @@ turns requirements into small verifiable tasks, and backs every claim with evide
 explicit contracts, test-first critical paths, durable repository state, private-by-default
 integration, and strict separation of commit, merge, release and deployment.
 
-**Current version: `2.0.0`** — see [VERSION](VERSION) and [CHANGELOG](CHANGELOG.md).
+**Current version: `2.1.0`** - see [VERSION](VERSION) and [CHANGELOG](CHANGELOG.md).
 
 ## What it gives an agent
 
@@ -18,6 +18,9 @@ integration, and strict separation of commit, merge, release and deployment.
 - **Executable checks** instead of promises: traceability, state/release consistency, skill linting.
 - **Graph-first discovery**, **smallest complete change** (Ponytail), **remote-first** private repository,
   one canonical checkout for every harness, and no self-certified gates.
+- **Optional non-stop development (off by default)**: explicit user or project opt-in; chains
+  authorized tasks/PRs across merges with durable state and automation/background wake-up only
+  (never `/loop`), stopping at external/safety gates and release boundaries.
 
 ## Layout
 
@@ -67,6 +70,11 @@ python scripts/check_state.py
 
 4. Override any owner default in your project's `AGENTS.md`; precedence is user instructions >
    repository `AGENTS.md` > this skill.
+5. **Non-stop mode is optional and off by default.** Enable it only by an explicit current user
+   request or project opt-in (`"execution": {"non_stop": true}` in `specs/state.json`); see
+   [references/non-stop-development.md](references/non-stop-development.md). Use only
+   automation/background wake-up for concrete waits (not `/loop`), and stop at external/safety
+   and release gates.
 
 The skill is guidance, not a CLI, and cannot enforce itself across harnesses; use CI and the scripts for
 enforcement. It composes with Spec Kit, Codebase Memory, Ponytail and UI/UX skills where available and
@@ -80,9 +88,11 @@ python scripts/validate_skill.py
 
 ## Versioning
 
-Semantic Versioning. `2.0.0` restructures the skill into tiers, focused references, templates and
-scripts (all 1.x rules preserved); `1.4.0` added evidence-first parity gates; `1.3.0` remote-first and
-one-workspace policy; `1.2.0` the delivery workflow; `1.1.0` owner project defaults.
+Semantic Versioning. `2.1.0` adds optional opt-in non-stop development (durable chaining,
+automation/background wake-up only, no `/loop`, default off); `2.0.0` restructures the skill into
+tiers, focused references, templates and scripts (all 1.x rules preserved); `1.4.0` added
+evidence-first parity gates; `1.3.0` remote-first and one-workspace policy; `1.2.0` the delivery
+workflow; `1.1.0` owner project defaults.
 
 ## License
 

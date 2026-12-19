@@ -8,6 +8,7 @@
   "next_action": "Complete Phase 0 checklist.",
   "repository": { "remote": "origin", "url": "", "default_branch": "main" },
   "branch": "main",
+  "execution": { "non_stop": false },
   "source": { "path": "docs/source/SRS.md", "sha256": "" },
   "owner_decisions": {},
   "environment": {},

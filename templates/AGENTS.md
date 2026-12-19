@@ -20,6 +20,7 @@
 - Record evidence in `docs/verification/`; update `specs/state.json` and traceability at every merge.
 - Do not invent facts; record unknowns in `docs/open-questions.md` and apply the documented safe default.
 - No self-certification of parity/release/security gates.
+- Non-stop continuation is optional and off by default; enable only by explicit current user request or project opt-in (`execution.non_stop: true` in `specs/state.json`). When enabled, follow the skill's non-stop-development reference; stop at external/safety gates.
 
 ## Forbidden without explicit owner authorization
 Force-push; pushing to `main` directly; public repository visibility; deploys; paid services; global installs; touching other projects or shared services; printing secrets; weakening a failing check.
